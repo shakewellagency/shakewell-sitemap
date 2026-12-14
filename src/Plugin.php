@@ -63,9 +63,13 @@ final class Plugin {
 	}
 
 	/**
-	 * Deactivation: saves the rules without this plugin's, which are still registered in this request.
+	 * Deactivation: saves the rules without this plugin's, which are still registered in this request, and with
+	 * core's sitemap rules, which this plugin had stopped core from registering.
 	 */
 	public static function deactivate(): void {
+		if ( Settings::get()['disable_core'] ) {
+			wp_sitemaps_get_server(); // Registers core's rules when it has not yet done so in this request.
+		}
 		self::filter_rules( static fn( string $key, $rule ): bool => str_starts_with( (string) $rule, 'index.php?' . self::QUERY_VAR . '=' ) );
 		flush_rewrite_rules();
 	}

@@ -210,8 +210,10 @@ final class SitemapTest extends WP_UnitTestCase {
 		\Shakewell\Sitemap\Plugin::init();
 		flush_rewrite_rules();
 		$this->assertArrayHasKey( 'sitemap\.xml$', $this->saved_rules() );
+		$GLOBALS['wp_sitemaps'] = null; // As on a request where this plugin stopped core registering its sitemaps.
 		do_action( 'deactivate_' . plugin_basename( \Shakewell\Sitemap\FILE ) );
 		$saved = $this->saved_rules();
+		$this->assertArrayHasKey( '^wp-sitemap\.xml$', $saved, 'core\'s sitemap comes back' );
 		$this->assertArrayNotHasKey( 'sitemap\.xml$', $saved );
 		$this->assertSame( array(), preg_grep( '/shakewell_sitemap=/', $saved ) );
 	}
