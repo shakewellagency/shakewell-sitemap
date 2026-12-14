@@ -4,7 +4,7 @@ Tags: sitemap, xml sitemap, seo, headless
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,6 +82,9 @@ Yes, add the line `Sitemap: https://example.com/sitemap.xml` to your robots.txt.
 Please do not open a public issue. Follow SECURITY.md in the plugin's repository.
 
 == Changelog ==
+
+= 0.1.2 =
+* Activating the plugin no longer saves WordPress's own wp-sitemap rules, and deactivating it no longer keeps this plugin's rules, so the addresses answer correctly without running a rewrite flush.
 
 = 0.1.1 =
 * Sitemap files now declare the standard sitemaps.org namespace over http, as search engines expect.

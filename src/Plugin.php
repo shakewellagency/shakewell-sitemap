@@ -51,11 +51,35 @@ final class Plugin {
 	}
 
 	/**
-	 * Flushes rewrite rules (activation).
+	 * Activation: saves the plugin's rewrite rules. On the activation request core has already registered its own
+	 * sitemap rules and this plugin's init callback has not run, so core's rules are dropped from the saved set here.
 	 */
-	public static function flush_rules(): void {
+	public static function activate(): void {
 		self::init();
+		if ( Settings::get()['disable_core'] ) {
+			self::filter_rules( static fn( string $key ): bool => str_starts_with( $key, '^wp-sitemap' ) );
+		}
 		flush_rewrite_rules();
+	}
+
+	/**
+	 * Deactivation: saves the rules without this plugin's, which are still registered in this request.
+	 */
+	public static function deactivate(): void {
+		self::filter_rules( static fn( string $key, $rule ): bool => str_contains( (string) $rule, self::QUERY_VAR . '=' ) );
+		flush_rewrite_rules();
+	}
+
+	/**
+	 * Leaves out of the next saved rule set every rule the callback matches.
+	 *
+	 * @param callable $drop Receives the rule's pattern and target, returns true to drop it.
+	 */
+	private static function filter_rules( callable $drop ): void {
+		add_filter(
+			'rewrite_rules_array',
+			static fn( array $rules ): array => array_filter( $rules, static fn( $rule, $key ): bool => ! $drop( (string) $key, $rule ), ARRAY_FILTER_USE_BOTH )
+		);
 	}
 
 	/**
