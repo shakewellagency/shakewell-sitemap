@@ -66,7 +66,7 @@ final class Plugin {
 	 * Deactivation: saves the rules without this plugin's, which are still registered in this request.
 	 */
 	public static function deactivate(): void {
-		self::filter_rules( static fn( string $key, $rule ): bool => str_contains( (string) $rule, self::QUERY_VAR . '=' ) );
+		self::filter_rules( static fn( string $key, $rule ): bool => str_starts_with( (string) $rule, 'index.php?' . self::QUERY_VAR . '=' ) );
 		flush_rewrite_rules();
 	}
 
