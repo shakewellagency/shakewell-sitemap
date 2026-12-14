@@ -84,7 +84,7 @@ Please do not open a public issue. Follow SECURITY.md in the plugin's repository
 == Changelog ==
 
 = 0.1.2 =
-* Activating the plugin no longer saves WordPress's own wp-sitemap rules, and deactivating it no longer keeps this plugin's own rules, so neither needs a rewrite flush afterwards.
+* Activating the plugin no longer saves WordPress's own wp-sitemap rules, and deactivating it no longer keeps this plugin's own rules and brings back WordPress's, so neither needs a rewrite flush afterwards.
 
 = 0.1.1 =
 * Sitemap files now declare the standard sitemaps.org namespace over http, as search engines expect.
