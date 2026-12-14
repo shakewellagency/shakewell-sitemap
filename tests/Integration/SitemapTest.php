@@ -178,6 +178,46 @@ final class SitemapTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '<loc>{HOME}/sitemap-taxonomy-category.xml</loc>', $this->render( $settings, 'index' ) );
 	}
 
+	/**
+	 * Saved rewrite rules, as the next request would load them.
+	 *
+	 * @return array<string,string>
+	 */
+	private function saved_rules(): array {
+		return (array) get_option( 'rewrite_rules' );
+	}
+
+	public function test_activation_does_not_save_cores_sitemap_rules(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		// Core has registered its rules before the plugin's activation callback runs.
+		add_rewrite_rule( '^wp-sitemap\.xml$', 'index.php?sitemap=index', 'top' );
+		do_action( 'activate_' . plugin_basename( \Shakewell\Sitemap\FILE ) );
+		$saved = $this->saved_rules();
+		$this->assertSame( array(), preg_grep( '/^\^wp-sitemap/', array_keys( $saved ) ) );
+		$this->assertArrayHasKey( 'sitemap\.xml$', $saved );
+	}
+
+	public function test_core_rules_are_kept_when_the_core_sitemap_is_left_on(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		add_filter( 'shakewell_sitemap_settings', static fn( $s ) => array_merge( $s, array( 'disable_core' => false ) ) );
+		add_rewrite_rule( '^wp-sitemap\.xml$', 'index.php?sitemap=index', 'top' );
+		do_action( 'activate_' . plugin_basename( \Shakewell\Sitemap\FILE ) );
+		$this->assertArrayHasKey( '^wp-sitemap\.xml$', $this->saved_rules() );
+	}
+
+	public function test_deactivation_does_not_keep_the_plugins_rules(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		\Shakewell\Sitemap\Plugin::init();
+		flush_rewrite_rules();
+		$this->assertArrayHasKey( 'sitemap\.xml$', $this->saved_rules() );
+		$GLOBALS['wp_sitemaps'] = null; // As on a request where this plugin stopped core registering its sitemaps.
+		do_action( 'deactivate_' . plugin_basename( \Shakewell\Sitemap\FILE ) );
+		$saved = $this->saved_rules();
+		$this->assertArrayHasKey( '^wp-sitemap\.xml$', $saved, 'core\'s sitemap comes back' );
+		$this->assertArrayNotHasKey( 'sitemap\.xml$', $saved );
+		$this->assertSame( array(), preg_grep( '/shakewell_sitemap=/', $saved ) );
+	}
+
 	public function test_unknown_or_switched_off_types_are_not_found(): void {
 		$settings = Settings::get(); // Posts and pages only.
 		$this->assertNull( $this->render( $settings, 'post-type-book' ) );
